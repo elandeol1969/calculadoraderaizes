@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Calculadora de equações quadráticas</title>
+	<style>
+		* { box-sizing: border-box; }
+		body { margin: 0; padding: 2rem 1rem; font-family: Arial, sans-serif; background: #f0f4f8; color: #233449; }
+		main { max-width: 32rem; margin: 2rem auto; padding: 2rem; background: white; border-radius: 0.75rem; box-shadow: 0 4px 20px #0001; }
+		h1 { margin-top: 0; font-size: 1.7rem; }
+		label { display: block; margin-top: 1rem; font-weight: bold; }
+		input { display: block; width: 100%; margin-top: 0.4rem; padding: 0.7rem; border: 1px solid #8a9bad; border-radius: 0.3rem; font: inherit; }
+		button { margin-top: 1.5rem; padding: 0.75rem 1.4rem; border: 0; border-radius: 0.3rem; background: #175dc1; color: white; font: inherit; cursor: pointer; }
+		button:hover { background: #104994; }
+		#resultado { margin-top: 1.5rem; white-space: pre-line; }
+	</style>
+</head>
+<body>
+	<main>
+		<h1>Calculadora de equações quadráticas</h1>
+		<p>Informe os coeficientes da equação ax² + bx + c = 0.</p>
+		<form id="calculadora">
+			<label for="a">Coeficiente a</label>
+			<input id="a" name="a" type="number" step="any" required>
+			<label for="b">Coeficiente b</label>
+			<input id="b" name="b" type="number" step="any" required>
+			<label for="c">Coeficiente c</label>
+			<input id="c" name="c" type="number" step="any" required>
+			<button type="submit">Calcular</button>
+			<button type="reset">Limpar</button>
+		</form>
+		<div id="resultado" role="status" aria-live="polite"></div>
+	</main>
+	<script>
+		const formulario = document.getElementById("calculadora");
+		const resultado = document.getElementById("resultado");
+
+		formulario.addEventListener("submit", async (evento) => {
+			evento.preventDefault();
+			resultado.textContent = "Calculando...";
+			try {
+				const parametros = new URLSearchParams(new FormData(formulario));
+				const resposta = await fetch("/api/raizes?" + parametros);
+				if (!resposta.ok && resposta.status !== 400) {
+					throw new Error("Falha ao calcular as raízes.");
+				}
+				const dados = await resposta.json();
+				if (!dados.mensagem || !Array.isArray(dados.raizes)) {
+					throw new Error("Verifique os valores informados e tente novamente.");
+				}
+				resultado.textContent = [dados.mensagem, ...dados.raizes.map((raiz, indice) =>
+					`x${indice + 1} = ${raiz}`)].join("\n");
+			} catch (erro) {
+				resultado.textContent = "Não foi possível calcular. Verifique os valores e tente novamente.";
+			}
+		});
+	</script>
+</body>
+</html>
